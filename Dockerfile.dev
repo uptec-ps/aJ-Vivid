@@ -1,0 +1,22 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Backend
+COPY backend/package.json ./backend/
+WORKDIR /app/backend
+RUN npm install
+COPY backend .
+
+# Frontend
+WORKDIR /app
+COPY frontend/package.json ./frontend/
+WORKDIR /app/frontend
+RUN npm install
+COPY frontend .
+
+EXPOSE 3000 5173
+
+WORKDIR /app
+
+CMD ["sh", "-c", "npm --prefix backend run dev & npm --prefix frontend run dev & wait"]
