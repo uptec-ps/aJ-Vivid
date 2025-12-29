@@ -8,7 +8,7 @@ class SessionStore {
   constructor() {
     this.db = null;
     this.initialized = false;
-    this.initDatabase();
+    this.initPromise = this.initDatabase();
   }
 
   async initDatabase() {
@@ -19,6 +19,7 @@ class SessionStore {
       const dbDir = path.dirname(dbPath);
       if (!fs.existsSync(dbDir)) {
         fs.mkdirSync(dbDir, { recursive: true });
+        logger.info('Created database directory', { dbDir });
       }
 
       this.db = await open({
@@ -39,19 +40,25 @@ class SessionStore {
       `);
 
       this.initialized = true;
-      logger.info('SQLite session store initialized', { dbPath });
+      logger.info('SQLite session store initialized successfully', { dbPath });
 
       // Start cleanup interval
       this.startCleanupInterval();
 
     } catch (error) {
-      logger.error('Failed to initialize SQLite session store', { error: error.message });
-      throw error;
+      logger.error('Failed to initialize SQLite session store', { error: error.message, dbPath });
+      // Don't throw - allow graceful fallback
+      this.initialized = false;
     }
   }
 
   async get(sessionId) {
-    if (!this.initialized) await this.initDatabase();
+    await this.initPromise; // Wait for initialization
+
+    if (!this.initialized) {
+      logger.warn('SQLite not initialized, returning null', { sessionId });
+      return null;
+    }
 
     try {
       const row = await this.db.get(
@@ -75,7 +82,12 @@ class SessionStore {
   }
 
   async set(sessionId, data, ttlSeconds = 3600) { // 1 hour default TTL
-    if (!this.initialized) await this.initDatabase();
+    await this.initPromise; // Wait for initialization
+
+    if (!this.initialized) {
+      logger.warn('SQLite not initialized, cannot set session', { sessionId });
+      return false;
+    }
 
     try {
       const sessionData = {
@@ -98,7 +110,12 @@ class SessionStore {
   }
 
   async delete(sessionId) {
-    if (!this.initialized) await this.initDatabase();
+    await this.initPromise; // Wait for initialization
+
+    if (!this.initialized) {
+      logger.warn('SQLite not initialized, cannot delete session', { sessionId });
+      return false;
+    }
 
     try {
       await this.db.run('DELETE FROM sessions WHERE session_id = ?', [sessionId]);

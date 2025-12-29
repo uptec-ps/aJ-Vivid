@@ -4,7 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import logger from '../utils/logger.js';
-import sessionStore from '../utils/sessionStore.js';
+import sessionStore from '../utils/fileSessionStore.js';
 import { getCoreInformation, getNetworkStats, getDownloads } from '../controllers/coreController.js';
 import { fetchXmlFromCore } from '../utils/xmlUtils.js';
 import { validateLogin, validateTestConnection, validateSessionId, validateServerData, validateSessionData, validateSaveConfig } from '../utils/validation.js';

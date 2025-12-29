@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { fetchXmlFromCore, parseXmlToJson } from '../utils/xmlUtils.js';
 import { getCachedData } from '../utils/cache.js';
-import sessionStore from '../utils/sessionStore.js';
+import sessionStore from '../utils/fileSessionStore.js';
 import logger from '../utils/logger.js';
 
 export const getCoreInformation = async (sessionId) => {
